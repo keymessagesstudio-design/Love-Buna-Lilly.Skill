@@ -3,6 +3,20 @@
 All notable changes to ENLOOP are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [5.3.1] — 2026-12-09
+
+### Added
+- **Fail until proven** — every criterion starts as failed and passes only on a verbatim quote or a tool result; criteria are split into atomic yes/no sub-checks.
+- **Relevance rule** and Known failure 7 — each next move stays on subjects discussed in the current chat.
+- Research basis for both grading rules (`references/research-basis.md`, Refresh 2026-12-09).
+
+### Changed
+- Fix passes require targeted feedback: quoted span, failed criterion, change to make.
+
+### Notes
+- Merges 5.3.0, which was never published here, with the 5.2.1 scope rule and `menu_forbid` check that 5.3.0 lacked.
+- The evals have not been rerun; published results cover 5.2.1.
+
 ## [5.2.1] — 2026-12-09
 
 Renamed to **Love Buna Lilly**. `/enloop`, the `ENLOOP-PROTOCOL` markers and `.enloop/` folders keep their names so existing installs keep working.
