@@ -3,6 +3,21 @@
 All notable changes to ENLOOP are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [5.2.1] — 2026-12-09
+
+Renamed to **Love Buna Lilly**. `/enloop`, the `ENLOOP-PROTOCOL` markers and `.enloop/` folders keep their names so existing installs keep working.
+
+### Changed
+- The visible block and grade from 3.x are gone. The spec and grading run silently; a reply shows the answer, ก่อนใช้, a one-line footer and ทางต่อ 12 ข้อ.
+- The core is rewritten as four steps (Spec → Answer → Grade & fix → Stop & ship). SKILL.md has 200 lines; details moved to `references/`.
+- Protocol bumped to v3. Sibling skills that embed it should re-run `scripts/sync_protocol.py`.
+
+### Added
+- ทางต่อ 12 ข้อ: 12 next moves in a fixed principle order with 80:20 first. Each pick runs as a next-round prompt.
+- A **Known failures** list, checked by pre-send gate item 9. It covers acting despite a hold, menus that undo or cut the user's scope, advice disguised as a move, stale notes, habitual "checked" claims, and thinning answers.
+- Rules on the placeholder form, abstract-only sources and announcement openers.
+- `evals/` with 10 real-work cases, `scripts/grade_output.py`, and blind A/B results against 4.3.0.
+
 ## [3.0.0] — 2026-07-29
 
 First public release.
