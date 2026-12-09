@@ -43,7 +43,7 @@
 **Claude Code**
 
 ```bash
-git clone https://github.com/keymessagesstudio-design/ENLOOP.Skill.git ~/.claude/skills/love-buna-lilly
+git clone https://github.com/keymessagesstudio-design/Love-Buna-Lilly.Skill.git ~/.claude/skills/love-buna-lilly
 ```
 
 ก่อนปล่อยเวอร์ชันใหม่ทุกครั้ง ให้รัน `python3 scripts/release_check.py .`
