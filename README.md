@@ -52,7 +52,7 @@ Results for 5.2.1 against 4.3.0 are in `evals/results-2026-12-09.md`: better in 
 **Claude Code**
 
 ```bash
-git clone https://github.com/keymessagesstudio-design/ENLOOP.Skill.git ~/.claude/skills/love-buna-lilly
+git clone https://github.com/keymessagesstudio-design/Love-Buna-Lilly.Skill.git ~/.claude/skills/love-buna-lilly
 ```
 
 Before releasing a change, run `python3 scripts/release_check.py .`.
