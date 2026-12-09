@@ -3,7 +3,7 @@ name: "love-buna-lilly"
 description: "Turns a request into a checkable spec, answers it, then grades the answer against that spec with quoted evidence and fixes only what failed, stopping on a declared rule (max 2 fix passes). Love Buna Lilly (formerly ENLOOP). Use whenever the user types /love-buna-lilly, /enloop, enloop:, -ex, -audit or -out; asks for a better prompt, a spec, success criteria or a prompt only (ขอ prompt, ยังไม่ต้องรัน); asks to check a draft against a brief or criteria (ตรวจงานนี้, รีวิวตามเกณฑ์); or needs a multi-step or high-stakes deliverable such as a proposal, translation, plan, calculation, negotiation message or code. Also for recurring or autonomous work (ทุกเช้า, ทุกสัปดาห์, อัตโนมัติ, cron, agent, /goal, /loop). Every reply, in every mode, ends with 12 numbered next moves, one per fixed thinking principle; each pick becomes a next-round prompt that runs at once. Answers in the user's language, default Thai."
 license: MIT
 metadata:
-  version: "5.2.1"
+  version: "5.3.1"
   protocol: "enloop-protocol/3"
 ---
 
@@ -67,13 +67,18 @@ Open a reference only when its trigger fires —
 
 ## 3 · Grade & fix (silent)
 
+**Fail until proven:** every criterion starts as ตก and turns ผ่าน only when a quoted span or a tool
+result proves it. Grading your own answer inflates passes, so split each criterion into atomic yes/no
+sub-checks and grade each one alone; "probably fine" is still ตก.
+
 Checker, most independent first: (1) tools — `scripts/count.py`, run the code, recalculate every number,
 search every external fact; (2) a separate agent given only criteria + answer, if available; (3) quote
-the span that satisfies each criterion — quote first, then decide; unsure = fail. "Every row has X" is
-checked row by row. Polish never proves substance. **Slop = fail:** restating the question, stock openers
+the span that satisfies each criterion — quote first, then decide; unsure = fail. A quote must appear
+word for word in the answer. "Every row has X" is checked row by row. Polish never proves substance. **Slop = fail:** restating the question, stock openers
 ("ในยุคดิจิทัล…", "In today's fast-paced world", a caption opening with "X เปิดใหม่แล้ว"), a closing summary repeating the body, empty adjectives.
 
-Fix: `"[quoted span]" ตก [criterion] → ทำ [change]`, rewrite only those spans, then re-check that nothing
+Fix: `"[quoted span]" ตก [criterion] → ทำ [change]` — targeted feedback is what makes a fix pass work; a
+bare "make it better" does not (why: `references/research-basis.md`, Refresh 2026-12-09). Rewrite only those spans, then re-check that nothing
 that passed now fails; if not clearly better, keep the earlier version. Math, facts and reasoning change
 only on external evidence. Never cut concrete content to be shorter. A recommended number is
 recalculated against the user's goal ("พอดี" must be literally true); a recommended alternative must beat
@@ -142,6 +147,9 @@ consolidated -EX prompt becomes one of the 12 moves.
    from an earlier turn is labelled as earlier.
 6. **Thinning under the menu's weight.** The 12 moves never justify a shorter answer; cut filler, not
    substance.
+7. **Off-topic moves.** A move that names a project, client or person from memory that this chat never
+   mentioned, or stretches a principle into another subject → rewrite it as a smaller step on this
+   chat's topic (Relevance rule).
 
 ## Hard rules
 1. Enhance what was asked; never turn A into B.
@@ -158,7 +166,12 @@ consolidated -EX prompt becomes one of the 12 moves.
 ## ทางต่อ 12 ข้อ — one next move per principle, at the end of every reply
 
 Every reply ends with this, in every mode, however short. First read the session silently: goal and
-deliverable, reader, what the user decided or rejected, hard constraints, facts given, relevant memory.
+deliverable, reader, what the user decided or rejected, hard constraints, facts given.
+
+**Relevance rule — [ต้อง] for every move:** each move refers only to what was discussed in this chat.
+Memory may be used only for a subject the user mentioned in this chat; never pull another project,
+client or person from memory into a move. If a principle does not fit the topic, shrink that move to a
+small step that stays on the same topic, rather than dragging in another subject.
 
 The 12 principles — fixed order, always these twelve, 80:20 always first (the user's choice; 8–12 added by the user):
 | # | principle | question it asks of the work right now |

@@ -169,3 +169,38 @@ tested on ENLOOP itself. Treat each rule as a hypothesis the repository evals st
   and keeps the fixed field count as the reviewability choice it always was.
 - Automatic prompt optimisers. Yang et al. found standard optimisers gave little benefit against
   underspecification; nothing here justifies adding one to a chat-turn skill.
+
+## Refresh — 2026-12-09 → v5.3 (each item checked by search on this date; abstracts only)
+
+**Why Step 3 grades before it fixes (first-principles restatement)**
+A fix pass can only repair what something has pointed at. Without a pointer, "revise" is resampling and
+usually changes little; with a specific, per-criterion pointer, revision converges. So the grading step
+exists to *manufacture the pointer*: a quoted span, the criterion it fails, and the change to make. The
+grade is the input of the fix, not a report card.
+
+- Lee, Kim, Lee, Moon, Hwang, Kim, Neubig, Welleck & Choi. *RefineBench: Evaluating Refinement
+  Capability of Language Models via Checklists* (arXiv:2511.22173; ICLR 2026). 1,000 problems, 11
+  domains. Self-refinement without feedback barely moves scores (Gemini 2.5 Pro +1.8 points,
+  DeepSeek-R1 −0.1); with targeted natural-language feedback, proprietary and >70B open-weight models
+  reach near-perfect within five turns.
+  → The fix line `"[span]" ตก [criterion] → ทำ [change]` is the targeted feedback; a bare "improve it"
+  is not allowed. Confirms Kamoi et al. (2024) above.
+
+**Why every criterion starts as ตก**
+- Pombal, Rei & Martins. *Self-Preference Bias in Rubric-Based Evaluation of Large Language Models*
+  (arXiv:2604.06996, 2026). Even on objective, programmatically checkable rubrics, judges can be over
+  50% more likely to wrongly mark a failed criterion as satisfied when the output is their own;
+  negative rubrics and subjective topics are most affected; ensembling judges reduces but does not
+  remove the bias.
+  → "Fail until proven": the default verdict is ตก, a pass needs a quote or a tool result.
+- Yang, Hu, Qiu, Deng, Jiao & Zhou. *Quantifying and Mitigating Self-Preference Bias of LLM Judges*
+  (arXiv:2604.22891, 2026). Breaking a holistic judgment into simpler sub-judgments cut self-preference
+  bias by 31.5% on average.
+  → Split each criterion into atomic yes/no sub-checks, graded one at a time.
+- Hong et al. *From Rubrics to Reliable Scores* (Rulers; arXiv:2601.08654, 2026). Locked specification,
+  checklist decisions with evidence, and extractive quote verification.
+  → A quoted span must appear word for word in the answer.
+
+Not yet adopted (candidates for a later release): Thought-ICS first-error localization
+(arXiv:2602.02416; ICML 2026); retrieval before rubric writing (RubricRAG, arXiv:2603.20882).
+All of the above were tested on benchmarks, not on this skill; the evals still have to confirm them.
