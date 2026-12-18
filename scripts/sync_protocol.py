@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """sync_protocol.py - keep the ENLOOP Protocol identical wherever it is embedded.
 
-The canonical text lives in enloop/SKILL.md between two marker lines:
-    <!-- ENLOOP-PROTOCOL:BEGIN v2 -->
+The canonical text lives in love-buna-lilly/SKILL.md between two marker lines:
+    <!-- ENLOOP-PROTOCOL:BEGIN v4 -->
     <!-- ENLOOP-PROTOCOL:END -->
 A sibling skill adds those two lines once, where the protocol should sit. This script replaces
 whatever sits between them in the target (markers included, so the version tag updates too).
 
 Usage
-  python sync_protocol.py --source enloop/SKILL.md --target sibling/SKILL.md [--target ...]
-  python sync_protocol.py --source enloop/SKILL.md --target sibling/SKILL.md --check
+  python sync_protocol.py --source love-buna-lilly/SKILL.md --target sibling/SKILL.md [--target ...]
+  python sync_protocol.py --source love-buna-lilly/SKILL.md --target sibling/SKILL.md --check
 
 Exit codes: 0 in sync or synced · 1 drift found (--check) · 2 a file is missing its marker pair
 """
@@ -23,7 +23,7 @@ BLOCK = re.compile(r"<!-- ENLOOP-PROTOCOL:BEGIN (v\d+) -->.*?<!-- ENLOOP-PROTOCO
 
 def main():
     parser = argparse.ArgumentParser(description="Sync the ENLOOP Protocol section into sibling skills.")
-    parser.add_argument("--source", required=True, help="enloop SKILL.md holding the canonical protocol")
+    parser.add_argument("--source", required=True, help="Love Buna Lilly SKILL.md holding the canonical protocol")
     parser.add_argument("--target", action="append", required=True, help="SKILL.md to update (repeatable)")
     parser.add_argument("--check", action="store_true", help="report drift without writing")
     args = parser.parse_args()

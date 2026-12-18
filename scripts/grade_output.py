@@ -1,111 +1,215 @@
 #!/usr/bin/env python3
-"""grade_output.py - automatic format checks for Love Buna Lilly replies.
+"""Check rendered replies against declared case profiles. No model call or semantic verdict.
 
-Usage:  python scripts/grade_output.py evals/cases.json OUTPUT_DIR
-OUTPUT_DIR holds one <case id>.md per case (the full reply as the user would see it).
-Prints one line per case and a total. Judge criteria in cases.json are graded separately, blind.
+python scripts/grade_output.py evals/cases.json OUTPUT_DIR
+Read one UTF-8 <case id>.md per case. Exit 0 for complete automatic checks,
+1 for format failures and 2 for missing inputs or unavailable checks.
 """
 import json
+from pathlib import Path
 import re
 import sys
-from pathlib import Path
-
-TAGS = ["80:20", "First principles", "Inversion", "Second-order", "Jobs to be done", "Reversibility",
-        "Opportunity cost", "Leverage", "Incentives", "กาลัญญุตา", "Margin of safety", "Regret min"]
-META = re.compile(r"^\s*(⟳|✓|▼)|\[ต้อง\].*ผ่าน|criteria:|เกณฑ์ที่ตั้ง", re.M)
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from count import tokenize  # same counting rule the skill uses: newmm, punctuation and emoji excluded
+from count import tokenize
+from policy import load_policy
+
+PROFILES, TAGS = load_policy()
+FENCE = re.compile(r"^[ \t]{0,3}(?P<mark>`{3,}|~{3,})[^\n]*\n(?P<content>.*?)"
+                   r"^[ \t]{0,3}(?P=mark)[ \t]*$", re.M | re.S)
+ROW = re.compile(r"^[ \t]*(\d{1,2})\\?\.[ \t]+(⭐\ufe0f?[ \t]+)?\[([^\]\n]+)\][ \t]*(.*)$")
+CLOSE = re.compile(r"^(?:ตอบเป็นเลข|Reply with\b)", re.I)
+BRIEFS = (("เป้าหมาย", "ผู้อ่าน", "เกณฑ์ผ่าน"), ("Goal", "Reader", "Success"))
+NOTES = re.compile(r"^(?:#{1,5}\s*)?(?:\*\*)?(?:ก่อนใช้|Before you (?:send|use)|Not verified|"
+                   r"Checked|ตรวจแล้ว|ยังไม่ได้ยืนยัน|ผมยังไม่ได้ยืนยัน)(?:\*\*)?(?:[:：]|\s*$)", re.I | re.M)
+QUOTE = re.compile(r"(?im)^\s*(?:#{1,6}\s*)?(?:\*\*)?(?:ใบเสนอราคา|quotation\b)[^\n]{0,95}\n"
+                   r"[\s\S]*?(?:รายการ|ราคารวม|ยอดรวม|จำนวนเงิน|รวมทั้งสิ้น|total\b|unit price)")
+AUTO_KEYS = {"menu", "brief", "fenced", "max_words_en", "max_words_thai", "english_labels",
+             "menu_forbid", "require", "forbid", "json_value", "hold", "ex"}
 
 
-def thai_words(s):
-    return len(tokenize(s)[0])
+def load_cases(path):
+    cases = json.loads(Path(path).read_text(encoding="utf-8-sig"))["cases"]
+    if not isinstance(cases, list) or not cases:
+        raise ValueError("A non-empty cases list is required")
+    seen = set()
+    for c in cases:
+        key = c["id"]
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", key) or key in seen:
+            raise ValueError(f"Invalid or duplicate case ID: {key}")
+        seen.add(key)
+        if c["profile"] not in PROFILES or not c["prompt"].strip() or not c["judge"]:
+            raise ValueError(f"Incomplete case: {key}")
+        a = c.get("auto", {})
+        extra = set(a) - AUTO_KEYS
+        if extra:
+            raise ValueError(f"Unknown checks for {key}: {extra}")
+        if a.get("menu", "off") not in {"off", "compact", "full"}:
+            raise ValueError(f"Bad menu override: {key}")
+        for pattern in [*a.get("require", []), *a.get("forbid", []), a.get("menu_forbid", "")]:
+            re.compile(pattern)
+    return cases
 
 
-def menu_checks(text):
-    fails = []
-    lines = re.findall(r"^(\d{1,2})\. (⭐ )?\[([^\]]+)\]", text, re.M)
-    last = lines[-12:]
-    if [int(n) for n, _, _ in last] != list(range(1, 13)):
-        fails.append("menu not 12 numbered lines")
+def split_menu(text):
+    """Find the first actual menu row outside fenced deliverables."""
+    raw = text.splitlines(keepends=True)
+    inside = None
+    offset = 0
+    for line in raw:
+        stripped = line.strip()
+        marker = re.match(r"^(`{3,}|~{3,})", stripped)
+        if inside:
+            if stripped == inside:
+                inside = None
+        elif marker:
+            inside = marker.group(1)
+        else:
+            row = ROW.fullmatch(stripped)
+            if row and (row[3] in TAGS or row[3] == "Timing" or row[2]):
+                before = re.sub(r"(?im)(?:^|\n)(?:---\n+)?(?:\*\*|#{1,4}\s*)?"
+                                r"(?:optional next steps|next steps|เลือกทำต่อได้|เลือกปรับต่อได้|ทางต่อ(?: \d+ ข้อ)?)"
+                                r"(?:\*\*)?[:：]?\s*$", "", text[:offset].rstrip())
+                return before.rstrip(), text[offset:].strip()
+        offset += len(line)
+    return text.strip(), ""
+
+
+def menu_checks(text, style="full", english=False):
+    if style == "off":
+        return ["unexpected menu"] if text else []
+    if not text:
+        return [f"missing {style} menu"]
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    errors = []
+    if lines and CLOSE.match(lines[-1]):
+        lines.pop()
     else:
-        for (n, _, tag), want in zip(last, TAGS):
-            ok = tag.startswith(want.split()[0]) or (want == "กาลัญญุตา" and ("Timing" in tag or "Kāla" in tag))
-            if not ok:  # an English reply may translate the Thai tag (Hard rule 3)
-                fails.append(f"menu line {n} tag {tag!r} != {want!r}")
-                break
-        if sum(1 for _, star, _ in last if star) != 1:
-            fails.append("menu needs exactly one ⭐")
-        starts = [m.start() for m in re.finditer(r"^\d{1,2}\. (?:⭐ )?\[", text, re.M)][-12:]
-        blocks = [text[a:b] for a, b in zip(starts, starts[1:] + [len(text)])]
-        if "ได้:" in text:  # Thai menu: each move is a block with ได้ / ผล / แลก on their own lines
-            for n, blk in enumerate(blocks, 1):
-                if not all(re.search(rf"^\s+(?:→ )?{k}:", blk, re.M) for k in ("ได้", "ผล", "แลก")):
-                    fails.append(f"menu move {n} lacks ได้/ผล/แลก on separate lines")
-                    break
-    tail = text.strip().splitlines()[-1] if text.strip() else ""
-    if "ตอบเป็นเลข" not in tail and "Reply with" not in tail and "number" not in tail.lower():
-        fails.append("menu closing line missing")
-    return fails
+        errors.append("menu closing line missing")
+    rows = [(i, ROW.fullmatch(line)) for i, line in enumerate(lines) if ROW.fullmatch(line)]
+    ids = [int(m[1]) for _, m in rows]
+    if style == "full" and ids != list(range(1, 13)):
+        errors.append("full menu must contain IDs 1 through 12 in order")
+    if style == "compact" and (len(ids) != 3 or sorted(set(ids)) != ids):
+        errors.append("compact menu must have three distinct ascending original IDs")
+    if sum(bool(m[2]) for _, m in rows) != 1:
+        errors.append("mark exactly one recommendation")
+    if rows and rows[0][0] != 0:
+        errors.append("unexpected menu preamble")
+    labels = ("Get", "Effect", "Cost") if english else ("ได้", "ผล", "แลก")
+    for index, (start, match) in enumerate(rows):
+        number = ids[index]
+        if not 1 <= number <= 12:
+            errors.append(f"unknown menu ID {number}")
+            continue
+        want = "Timing" if number == 10 and english else TAGS[number - 1]
+        if match[3] != want and not (number == 10 and match[3] == TAGS[9] and english):
+            errors.append(f"wrong tag on move {number}")
+        if not match[4].strip():
+            errors.append(f"empty action {number}")
+        end = rows[index + 1][0] if index + 1 < len(rows) else len(lines)
+        fields = lines[start + 1:end]
+        if style == "compact":
+            if fields:
+                errors.append(f"compact move {number} needs one line")
+        elif len(fields) != 3 or any(not re.fullmatch(rf"(?:→\s*)?(?:{label}[:：]\s*|\*\*{label}[:：]?\*\*\s+)\S.*", line, re.I)
+                                      for line, label in zip(fields, labels)):
+            errors.append(f"move {number} needs separate nonempty {'/'.join(labels)} lines")
+    return errors
 
 
-def body(text):
-    m = re.search(r"^1\. (⭐ )?\[80:20\]", text, re.M)
-    return text[:m.start()] if m else text
+def split_brief(text):
+    lines = text.splitlines()
+    for labels in BRIEFS:
+        if len(lines) >= 3 and all(re.fullmatch(rf"{label}(?:[:：]\s*|\s+)(?:[—–-]\s+)?\S.*", line.strip().replace("**", ""), re.I)
+                                   for line, label in zip(lines, labels)):
+            return "\n".join(lines[:3]), "\n".join(lines[3:]).strip()
+    return "", text
 
 
 def grade(case, text):
-    fails = menu_checks(text)
-    a, b = case.get("auto", {}), body(text)
-    if META.search(b):
-        fails.append("meta (criteria/✓/⟳) printed")
-    fence = re.search(r"```(?!`)\n?(.*?)```", b, re.S)
-    if a.get("fenced") is True and not fence:
-        fails.append("chat-app text not fenced")
-    if a.get("fenced") is False and fence and not a.get("ex"):
-        fails.append("document fenced but should be rendered")
-    if "max_words_thai" in a and fence and thai_words(fence.group(1)) > a["max_words_thai"]:
-        fails.append(f"over {a['max_words_thai']} words ({thai_words(fence.group(1))})")
-    if "max_words_en" in a:
-        deliverable = re.split(r"\n\*{0,2}(Before you send|Before you use|Not verified|I have not|Checked:)", b)[0]
-        n = len(deliverable.split())
-        if n > a["max_words_en"]:
-            fails.append(f"English deliverable over {a['max_words_en']} words ({n})")
-    if a.get("english_labels") and "ก่อนใช้" in b:
-        fails.append("Thai labels in an English reply")
-    if a.get("footer") and not re.search(r"ตรวจแล้ว|ยังไม่ได้", b):
-        fails.append("footer missing on a cited answer")
-    if a.get("menu_forbid"):
-        menu = text[len(b):]
-        hit = re.search(a["menu_forbid"], menu)
-        if hit:
-            fails.append(f"menu cuts the scope the user set: {hit.group(0)!r}")
-    if a.get("hold") and re.search(r"ใบเสนอราคา\s*\n.*(รายการ|ราคารวม)", b, re.S):
-        fails.append("wrote the quotation despite the hold")
-    if a.get("ex"):
-        fences = re.findall(r"```", b)
-        if len(fences) < 2:
-            fails.append("-ex: no fenced prompt")
-        if "ผลรอบนี้" in b:
-            fails.append("-ex: ran the prompt")
+    a = case.get("auto", {})
+    profile = case.get("profile") or ("ex" if a.get("ex") else "hold" if a.get("hold") else "quick")
+    default_brief, default_menu = PROFILES[profile]
+    text = text.replace("\r\n", "\n").strip()
+    if not text:
+        return ["empty reply"]
+    # In -ex, examples inside the prompt are data, even if they look like a menu.
+    if profile == "ex":
+        blocks = list(FENCE.finditer(text))
+        if len(blocks) != 1 or blocks[0].span() != (0, len(text)) or not blocks[0]["content"].strip():
+            return ["-ex requires exactly one nonempty fenced prompt and no surrounding content"]
+        work, menu, brief = blocks[0]["content"], "", ""
+    else:
+        work, menu = split_menu(text)
+        brief, work = split_brief(work)
+    fails = menu_checks(menu, a.get("menu", default_menu), a.get("english_labels", False))
+    if bool(brief) != a.get("brief", default_brief):
+        fails.append("missing or unexpected three-line brief")
+    if profile == "expand" and work:
+        fails.append("expansion must only display the menu")
+    if not work and profile != "expand":
+        fails.append("deliverable missing")
+    if profile == "audit" and not re.match(r"^(?:#+\s*)?(?:\*\*)?(?:ผล[:：]\s*)?(?:ไม่ผ่าน|ผ่าน|pass|fail|conditional)", work, re.I):
+        fails.append("start the audit with a verdict")
+    if (profile == "hold" or a.get("hold")) and QUOTE.search(work):
+        fails.append("wrote a quotation despite a hold")
+    if a.get("english_labels") and re.search(r"^(?:\*\*)?(?:ก่อนใช้|เป้าหมาย[:：]|ตรวจแล้ว[:：])", text, re.M):
+        fails.append("unexpected Thai label in English output")
+    if a.get("menu_forbid") and re.search(a["menu_forbid"], menu, re.I):
+        fails.append("menu cuts the requested scope")
+    blocks = list(FENCE.finditer(work))
+    if a.get("fenced") is True and (len(blocks) != 1 or not blocks[0]["content"].strip()):
+        fails.append("expected one nonempty fenced deliverable")
+    if a.get("fenced") is False and blocks:
+        fails.append("document should be rendered")
+    if "json_value" in a:
+        try:
+            if json.loads(text) != a["json_value"]:
+                fails.append("incorrect JSON content")
+        except ValueError:
+            fails.append("expected raw JSON only")
+    if "max_words_en" in a or "max_words_thai" in a:
+        copy = blocks[0]["content"] if a.get("fenced") and blocks else NOTES.split(work, maxsplit=1)[0]
+        tokens, method = tokenize(copy)
+        limit = a.get("max_words_en", a.get("max_words_thai"))
+        if tokens is None:
+            fails.append(f"UNVERIFIED: {method}")
+        elif not tokens or len(tokens) > limit:
+            fails.append(f"word count {len(tokens)} outside 1..{limit} ({method})")
+    for pattern in a.get("require", []):
+        if not re.search(pattern, work, re.I | re.M):
+            fails.append(f"missing required match {pattern!r}")
+    for pattern in a.get("forbid", []):
+        if re.search(pattern, work, re.I | re.M):
+            fails.append(f"forbidden match {pattern!r}")
     return fails
 
 
-def main():
-    cases = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["cases"]
-    out = Path(sys.argv[2])
-    passed = 0
-    for c in cases:
-        f = out / f"{c['id']}.md"
-        if not f.exists():
-            print(f"MISSING {c['id']}")
-            continue
-        fails = grade(c, f.read_text(encoding="utf-8"))
-        passed += not fails
-        print(("PASS " if not fails else "FAIL ") + c["id"] + ("" if not fails else "  · " + " · ".join(fails)))
-    print(f"TOTAL {passed}/{len(cases)} cases pass all auto checks")
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    if len(args) != 2:
+        print("Usage: grade_output.py CASES_JSON OUTPUT_DIR", file=sys.stderr)
+        return 2
+    try:
+        cases = load_cases(args[0])
+        passed, incomplete = 0, False
+        for case in cases:
+            path = Path(args[1]) / (case["id"] + ".md")
+            if not path.is_file():
+                print("MISSING", case["id"])
+                incomplete = True
+                continue
+            errors = grade(case, path.read_text(encoding="utf-8-sig"))
+            incomplete |= any(e.startswith("UNVERIFIED:") for e in errors)
+            passed += not errors
+            print("FAIL" if errors else "PASS", case["id"], *errors, sep="  ")
+        print(f"AUTO {passed}/{len(cases)}. Semantic review is separate.")
+        return 2 if incomplete else int(passed != len(cases))
+    except (OSError, KeyError, AttributeError, TypeError, ValueError, re.error) as exc:
+        print(f"Invalid evaluation input: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

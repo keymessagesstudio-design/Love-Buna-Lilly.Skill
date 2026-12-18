@@ -13,7 +13,7 @@ Usage
   python count.py --each-line --max-words 8 --file hooks.txt   # adds pass/fail; exit 1 if any fail
   echo "text" | python count.py                                # stdin works too
 
-If PyThaiNLP is missing:  pip install pythainlp   (some Linux images need --break-system-packages).
+For Thai counts install PyThaiNLP in the project environment. An unavailable requested count exits 2.
 Character and line counts still work without it.
 """
 import argparse
@@ -54,12 +54,16 @@ def measure(text, max_words=None, max_chars=None):
     if tokens is not None and len(tokens) <= 15:
         result["tokens"] = tokens
     checks = []
-    if max_words is not None and result["words"] is not None:
+    if max_words is not None:
+        if tokens is None:
+            result.update({"pass": None, "status": "unverified"})
+            return result
         checks.append(result["words"] <= max_words)
     if max_chars is not None:
         checks.append(result["chars_no_space"] <= max_chars)
     if checks:
         result["pass"] = all(checks)
+        result["status"] = "pass" if result["pass"] else "fail"
     return result
 
 
@@ -83,12 +87,17 @@ def main():
     if args.each_line:
         out = [measure(line.strip(), args.max_words, args.max_chars)
                for line in text.splitlines() if line.strip()]
-        failed = any(item.get("pass") is False for item in out)
+        items = out
     else:
         out = measure(text.strip(), args.max_words, args.max_chars)
-        failed = out.get("pass") is False
+        items = [out]
     print(json.dumps(out, ensure_ascii=False, indent=1))
-    return 1 if failed else 0
+    if args.max_words is not None and any(i["words"] is None for i in items):
+        return 2
+    if not items and (args.max_words is not None or args.max_chars is not None):
+        print("No non-empty lines to check", file=sys.stderr)
+        return 2
+    return 1 if any(i.get("pass") is False for i in items) else 0
 
 
 if __name__ == "__main__":
