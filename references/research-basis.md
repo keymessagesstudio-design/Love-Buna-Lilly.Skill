@@ -1,7 +1,8 @@
 # Love Buna Lilly (ENLOOP) research basis
 
-Moved from the v3 SKILL.md with wording kept (core beliefs, then the source list), then refreshed on
-2026-09-23. Carried-over rule: never cite beyond this file without verifying first.
+Historical design notes from versions 3–5, retained for provenance. The version 6 workflow is in SKILL.md.
+Earlier move counts, trace formats and release rules below are historical. Recheck a paper before citing it.
+The new depth routing and state handling are design proposals subject to behavioral evaluation.
 
 ## Core beliefs (each research-traceable — see Research basis)
 

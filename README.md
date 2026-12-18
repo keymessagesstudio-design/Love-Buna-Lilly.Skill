@@ -1,80 +1,57 @@
-![Two cocker spaniels, one golden and one white, beside the name Love Buna Lilly](assets/cover.jpg)
+![Buna and Lilly](assets/cover.jpg)
 
-# Love Buna Lilly (formerly ENLOOP)
+# Love Buna Lilly 6.0
 
-**A Claude Skill that turns a request into a checkable spec, answers it, grades the answer against that spec with quoted evidence, fixes only what failed (max 2 passes), and ends every reply with 12 next moves you steer by number.**
+A Claude skill for turning requests into checkable work. It verifies the spec against the original brief,
+checks the actual deliverable, and repairs only supported failures, with a two-pass cap.
+It uses the user's language and defaults to Thai. Named after Buna and Lilly, formerly ENLOOP.
 
-Named after Buna and Lilly. `/enloop` still works.
-
-[อ่านภาษาไทย →](README.th.md)
-
----
-
-## What you see
-
-The full spec and the grading run silently. A reply shows only:
-
-1. **A 3-line brief** — เป้าหมาย / ผู้อ่าน / เกณฑ์ผ่าน (goal, reader, one pass criterion), with `(เดา)` after anything guessed. The answer follows in the same reply; correct a line and only the parts it controls are redone.
-2. **The answer** — final version, nothing meta inside it. Chat-app text (LINE, Facebook caption) comes fenced for one-tap copy; documents come rendered.
-3. **ก่อนใช้ / Before you use** — up to 3 bullets: what to fill in or confirm, the load-bearing assumption, one insight.
-4. **A one-line footer** — what could not be verified, named, then only the checks that actually ran.
-5. **ทางต่อ 12 ข้อ** — 12 next moves, one per thinking principle in a fixed order: 80:20, First principles, Inversion, Second-order thinking, Jobs to be done, Reversibility, Opportunity cost, Leverage, Incentives, กาลัญญุตา (Timing), Margin of safety, Regret minimization. Each move states what you get, what it changes and what it costs. Reply with numbers; each pick becomes a prompt that runs at once. Unpicked moves are not done.
-
-## How it works
-
-**1 Spec → 2 Answer → 3 Grade & fix → 4 Stop & ship.**
-
-- Every spec has one outcome criterion about a named reader, plus genre and request criteria.
-- Facts the user did not give are marked `[ต้องยืนยัน: …]` / `[to confirm: …]` and never invented. Every citation is searched before it ships.
-- Each failure gets a named cause (misread request, wrong approach, wrong fact, wrong format) and is fixed at that level.
-- Numbers are recalculated with a tool, and counts use a real tokenizer (`scripts/count.py`, newmm for Thai).
-- The loop stops when every must-pass criterion passes, after two fix passes, when the same criterion fails twice for the same cause, or when an assumption breaks.
-- A **Known failures** list in `SKILL.md` records mistakes seen in real use, each with its fix. The pre-send gate checks against it.
-
-## Modes
-
-| Mode | Signal | Output |
-|---|---|---|
-| IN-LOOP (default) | — | brief → answer → ก่อนใช้ → footer → 12 moves |
-| AUDIT | `-audit`, "ตรวจงานนี้" | verdict → quote → why → patch |
-| OUT-LOOP | recurring / scheduled work, `-out` | loop spec → runnable prompt → install kit |
-| -EX | `-ex`, "ขอ prompt อย่างเดียว" | the prompt only |
-
-## Evals
-
-`evals/cases.json` holds 11 cases from real small-business work: a LINE negotiation, a caption, a proposal, a literature review, a formal email, pricing maths, a translation, a "question before acting" message, naming, -ex, and menu results. Two layers check them:
-
-- **`scripts/grade_output.py`** checks format automatically: the 12-line menu in order with one ⭐, word limits, fencing, footer, holds, and menus that cut the scope the user set.
-- **A blind A/B judge** (a separate agent) quotes a span for every criterion.
-
-Results for 5.2.1 against 4.3.0 are in `evals/results-2026-12-09.md`: better in 8 cases, tied in 2, worse in none. Each case ran once or twice, so treat this as directional. The evals have not been rerun for 5.7.1.
+[ภาษาไทย](README.th.md) · [Examples](references/examples.md) · [Changelog](CHANGELOG.md)
 
 ## Install
 
-**Claude.ai / Claude Desktop** — zip the folder (SKILL.md at the top level) and upload it under Settings → Capabilities → Skills. If you had ENLOOP installed, remove it so the two do not compete for `/enloop`.
+**Claude web or desktop** — upload `love-buna-lilly-6.0.0.zip` under Customize → Skills.
+The archive has one folder, `love-buna-lilly/`, with `SKILL.md` directly inside.
+Enable one version per workflow. See the [Claude help guide](https://support.claude.com/en/articles/12512198-use-skills-in-claude).
 
-**Claude Code**
+**Claude Code** — extract the archive into `~/.claude/skills/` or your project's `.claude/skills/`.
+Check for `love-buna-lilly/SKILL.md` and try `/love-buna-lilly`.
+For the legacy `/enloop` command name, use `enloop` as the directory name for that same local installation
+while retaining the frontmatter name. Check the [command naming rules](https://code.claude.com/docs/en/skills#how-a-skill-gets-its-command-name).
+The chat prefix `enloop:` still works as an invocation cue.
 
-```bash
-git clone https://github.com/keymessagesstudio-design/Love-Buna-Lilly.Skill.git ~/.claude/skills/love-buna-lilly
+## Choose the depth or let the skill choose
+
+| Flag | Fits | Reply |
+|---|---|---|
+| `-quick` | Simple copy, translation, one name, a short calculation | Direct answer without a menu |
+| `-standard` | Substantive business work with choices left | Work, relevant caveats, three actionable choices |
+| `-deep` | Strategy or a complex decision | Three-line brief, work, caveats, all twelve principles |
+
+- `-ex` returns one fenced prompt without executing it. Say “run it” to run the pending prompt.
+- `-audit` starts with a verdict and evidence. A review-only request produces no replacement copy.
+- `-out` designs a recurring workflow with a runnable prompt and installation kit. It does not deploy by default.
+- Exact formats, such as raw JSON, suppress unsolicited framing. A hold pauses the selected action.
+- The compact menu keeps [the original principle IDs](references/next-moves.md). Pick a visible ID, several IDs or ⭐.
+  “Show all 12” expands the choices without doing the work. The star follows the current obstacle.
+- Later changes replace only affected requirements. State is scoped to the current conversation or an authorized project record.
+
+## Develop from source
+
+Use Python 3.10+ in a project environment. PyThaiNLP supplies newmm for Thai word limits.
+Unverified counts cannot satisfy a required check. Most writing tasks need no local packages.
+
+```text
+python -m pip install -r requirements-dev.txt
+python scripts/release_check.py . --zip dist/love-buna-lilly-6.0.0.zip
+python scripts/release_check.py . --outputs evals/outputs
 ```
 
-Before releasing a change, run `python3 scripts/release_check.py .`.
+The first release command runs offline tests and packages runtime files only.
+The second also requires saved replies for every case. It makes no model calls.
+Both commands currently stop because the 6.0 test files are not in this repository yet.
+No 6.0 evaluation results are published. The [latest published results](evals/results-2026-12-09.md) cover 5.2.1.
+Sibling skills can check for protocol drift with `python scripts/sync_protocol.py --source SKILL.md --target PATH --check`.
+Review changes before replacing a sibling's embedded block.
 
-## Language
-
-Answers in the user's language and defaults to Thai.
-
-## Known trade-offs
-
-- **Every reply is longer.** The 12-move menu ends every reply, even short ones.
-- **It is not a fact-checker.** Same-model grading catches specification failures well and subtle factual errors less well. That is why external facts must be searched and named in the footer.
-- **Two fix passes is a cap, not a promise.** When the missing piece is information only you have, the skill stops and names it.
-
-## Research basis
-
-The reasoning behind each rule is in `references/research-basis.md`.
-
-## License
-
-MIT — see [LICENSE](LICENSE). Not affiliated with or endorsed by Anthropic. "Claude" is a trademark of Anthropic, PBC.
+[MIT](LICENSE) · Independent project, not affiliated with Anthropic.

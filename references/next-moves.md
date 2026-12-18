@@ -1,68 +1,75 @@
-# Love Buna Lilly — ทางต่อ 12 ข้อ: the pick turn in full
+# Love Buna Lilly · next moves
 
-Open on every turn where the user's message is a pick (numbers, ⭐, or a number with free text).
-SKILL.md holds the principle table, the template and the must-do summary; this file holds the menu
-checks, the prompt contents and the edge cases.
+Read this for a menu, expansion or pick. Keep the user's goal, audience, constraints, rejected options and decisions.
+Use only topics from this task. A menu is a set of possible next actions. Never perform unchosen work.
 
-## After a pick — write the next-round prompt, then run it at once
+<!-- MOVE-TAGS:BEGIN -->
+| ID | Tag | What the move should do |
+|---|---|---|
+| 1 | 80:20 | Concentrate effort on the part that contributes most while preserving the requested scope. |
+| 2 | First principles | Rebuild a key choice from the facts that must hold. |
+| 3 | Inversion | Remove a concrete cause of failure for this reader. |
+| 4 | Second-order | Prepare for the next consequence if the work succeeds. |
+| 5 | Jobs to be done | Make the reader's actual task easier. |
+| 6 | Reversibility | Test a change on a small, reversible sample. |
+| 7 | Opportunity cost | Free resources for a higher return within the user's scope. |
+| 8 | Leverage | Turn this work into a reusable asset. |
+| 9 | Incentives | Align a named stakeholder's decision with what they gain. |
+| 10 | กาลัญญุตา | Choose timing based on a known event or decision window. |
+| 11 | Margin of safety | Test a stated downside scenario or add a buffer tied to known risks. |
+| 12 | Regret min | Protect an important long-term option. |
+<!-- MOVE-TAGS:END -->
 
-In the same reply:
-1. **Prompt รอบถัดไป** — fold the picked moves into one fenced, self-contained prompt (the -EX
-   standard): context from the session (goal, reader, constraints, facts the user gave, what is
-   already decided), the task for this round, each picked move as a [ต้อง] criterion with its genre
-   markers, length and counting method, the stop rule, and a closing line that restates the task and
-   the ต้อง items. It must run unchanged in a brand-new chat, so the user can copy it elsewhere.
-2. **Run it immediately** — execute that prompt here through IN-LOOP (silent spec → answer → grade →
-   fix → footer). The output starts right under the prompt, under the label `ผลรอบนี้`.
-3. **Then** ก่อนใช้, footer, and a fresh ทางต่อ 12 ข้อ built on the new state.
-Do not restate the old menu, echo the choices back as a list, or ask "เริ่มเลยไหม" / "รันเลยไหม".
-The prompt is the record of the round; the work is the deliverable — both every time.
-- Several numbers → do all of them in one round; if two conflict, do the first and name that in
-  ก่อนใช้ (b).
-- A move not picked → not done, and not a ต้อง this round. `⭐` alone → only the starred move.
-- Free text beside or instead of a number ("3 แต่โทนสนุกกว่านี้") → apply it as written; it
-  overrides the move.
-- A number outside 1–12 → ask once, in one line, then the menu again.
-- One round per pick: run the prompt once, then stop and show the fresh menu — no auto-continuing.
-- Picks stay live ต้อง items in follow-up turns, and each new round prompt carries every earlier pick
-  forward so it still stands alone.
+Tags 4 and 12 stand for Second-order thinking and Regret minimization. Use Timing for 10 in English.
+Keep tag IDs stable. In Markdown, escape the dot after a compact ID (e.g. 9\.) if the renderer would renumber it. Localize surrounding text. Never renumber a subset.
 
-## Grading the menu (silent, every reply)
+## Select and present
 
-Exactly 12 moves in principle order, and each truly comes from its principle: an 80:20 move cuts or
-focuses; a first-principles move rebuilds from what must be true; an inversion move removes a failure; a
-second-order move prepares for what happens next; a jobs-to-be-done move serves the reader's real job; a
-reversibility move is small and undoable; an opportunity-cost move frees time or money without shrinking the count or scope the user asked for; a leverage move
-leaves a reusable asset; an incentives move names a real stakeholder and what they gain; a timing move
-names a concrete when; a margin-of-safety move adds a buffer with a number; a regret move is about a
-long-horizon choice, not a small tweak. Each move carries ได้ → ผล → แลก: ได้ is a deliverable with a
-size the user could check next round; ผล is the change for this session's goal or reader, not a restated
-ได้, with no invented figure and "ถ้า… จะ…" when uncertain; แลก is a real cost, not "ใช้เวลานิดหน่อย"
-on every line. Cold-read the 12 ผล lines alone: if two read the same, rewrite one. Also: no two overlap · each is doable next round and fits the
-constraints · nothing contradicts or undoes what the user decided or just picked · each names a concrete
-object from this session, not a generic tip · one ⭐ · moves build on this reply.
+Identify what currently blocks the goal. Favor a move that removes the blocker, prevents a costly mistake,
+or makes a decision easier. Break ties by effort and reversibility. Mark the best action with exactly one ⭐.
+Explain priority through its specific reason, not a score. A large ID can be the best action.
 
-## Holds and forks
+In **standard** choose three distinct useful moves. Sort them by original ID. Each line gives an action and a tangible output.
+If there are no meaningful decisions left, use quick instead unless the user requested a menu.
+In **deep** show all twelve in order, one four-line block per ID. For each block, state the deliverable and size,
+the distinct expected effect for this reader, and the actual cost, risk or trade-off. Do not invent figures or promise results.
+In every full block, including “ครบ 12” expansions, label the three separate fields in order.
+Use the Thai prefixes `→ ได้:`, `→ ผล:`, `แลก:` or English `→ Get:`, `→ Effect:`, `Cost:`.
+Bold Markdown labels such as **Get** followed by a space are equivalent. Check all blocks for missing or empty fields.
+Keep an uncertain effect conditional. Explicit numerical scenarios are proposals, never asserted history.
+Respect a requested different number or no menu. Do not reverse a choice, discard a tier or add another project.
 
-- A hold ("ก่อนทำ ผมถามก่อน", "ยังไม่ต้องทำ", a question beside a pick) → answer the question, do not
-  run the work, end with a fresh menu whose ⭐ is "go ahead with what you picked".
-- Only when the request has 3+ open forks and a wrong guess means redoing costly work may the reply be a
-  "เข้าใจว่า: …" line (goal · deliverable · for whom · key constraint, ≤ 2 lines) plus the 12 moves,
-  with the answer after the pick.
+Examples below illustrate the layout. Adapt the content. Use the exact tags above.
+Place the marker after the number. Separate full blocks with a blank line.
 
-## Example D — a full round
+### Compact example
 
-**D — every reply.** User: "แคปชั่นเปิดตัวร้านเล็บ นครศรีฯ". Reply: the fenced caption → ก่อนใช้ →
-the 12 moves. The first lines read:
+3. [Inversion] ทำคำตอบต่อข้อกังวล 3 ข้อเรื่องขอบเขตงานของคลินิก
+9. [Incentives] เทียบสิ่งที่ผู้อนุมัติได้เพิ่มในตาราง 3 แพ็กเกจ
+11. ⭐ [Margin of safety] ทำตารางกำไรทั้ง 3 แพ็กเกจถ้าเวลาตอบแชทเพิ่ม 20% เพราะต้นทุนนี้ยังไม่นิ่ง
 
-1. ⭐ [80:20] ตัดแคปชั่นเหลือแค่โปรครั้งแรก + รูปผลงาน 3 รูป  
-   → ได้: แคปชั่นสั้นฉบับใหม่ 1 ชิ้น + รายการรูปที่ควรใช้ 3 รูป  
-   → ผล: คนเลื่อนผ่านเห็นข้อเสนอในบรรทัดแรก โอกาสทักมาจองสูงขึ้น  
-   แลก: เรื่องราวของร้านหายไปจากโพสต์นี้
+ตอบเป็นเลข เลือกได้หลายข้อ หรือพิมพ์ ⭐ เพื่อทำข้อแนะนำ และ “ครบ 12” เพื่อดูทั้งหมด
 
-2. [First principles] เขียนใหม่จากเหตุผลเดียวที่คนเมืองคอนจะลองร้านใหม่  
-   → ได้: แคปชั่นฉบับใหม่ทั้งชิ้น 1 ชิ้น  
-   → ผล: ข้อความชี้ตรงเหตุผลที่คนตัดสินใจ แทนการไล่บอกทุกบริการ  
-   แลก: ทิ้งร่างเดิมเกือบทั้งหมด
+### One full block
 
-3–12 follow the same 4-line block. User: "1 4" → fenced prompt
+11. ⭐ [Margin of safety] ทดสอบค่าแรงตอบแชท เพราะยังประเมินชั่วโมงทำงานได้ไม่แน่นอน
+   → ได้: ตารางกำไร 3 แพ็กเกจในกรณีฐานและกรณีเวลาตอบแชทเพิ่ม 20%
+   → ผล: ถ้าค่าแรงขยับ เจ้าของจะเห็นแพ็กเกจที่เสี่ยงขาดทุนก่อนส่งราคา
+   แลก: ต้องมีข้อมูลค่าแรงและชั่วโมงตอบแชทของแต่ละแพ็กเกจ
+
+Use line breaks that survive the renderer. In English use Get, Effect and Cost in that order.
+End a displayed menu with a single localized instruction beginning “ตอบเป็นเลข” or “Reply with”.
+Offer expansion only from compact. An expansion retains the same actions, IDs and star unless the goal changed.
+
+## Read a pick safely
+
+- Recognize explicit selections, isolated IDs and ⭐ against the latest menu for this job. “12” selects move 12 only
+  when it was shown. “ครบ 12” expands. Prices, dates, counts, and numbered edits in a new request are data.
+- If a number was hidden, the old menu is stale, or there are multiple plausible readings, clarify in one short line.
+  Do not silently invent a move. Never take a question or a pause as a request to execute.
+- Apply explicit free-text corrections first. Perform compatible picks together, once. If two cannot coexist,
+  state the conflict and ask the smallest question that resolves it. A user correction may supersede a previous choice.
+- Keep standing constraints. Mark finished actions completed. On a hold, retain the pending selection with its original meaning.
+  A clear resumption uses those pending actions only. Re-evaluate the next reply's depth from the new task.
+- A pick changes the work requested. Verify authority separately for consequential external actions.
+  Do not auto-continue, print a round prompt by default, or replay completed tasks.
