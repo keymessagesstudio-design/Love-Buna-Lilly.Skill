@@ -1,105 +1,87 @@
-# OUT-LOOP install kits
+# OUT-LOOP · design before deployment
 
-## Output format (what the user sees)
+Give the smallest runnable design for the user's actual environment. Do not claim anything is installed,
+sent or scheduled without an authorized successful action. Avoid nested schedules or retries.
+An explicit draft-only instruction applies to every run.
 
-````
-🔁 Loop Spec — [ชื่อลูป]
+## Output
 
-| องค์ประกอบ | ค่า |
+1. Loop specification with the six fields below.
+2. One portable prompt for one run, including inputs, allowed actions, output, checks, and stopping rules.
+3. The chosen runtime's install kit, the earliest likely failure and the named human checkpoint.
+   Put unknown machine paths and credentials outside the prompt. Never include secrets.
+
+| Field | Define |
 |---|---|
-| Trigger | [ตาราง / เหตุการณ์ / คำสั่งคน] |
-| Goal | [[ต้อง] criteria ที่ตรวจได้] |
-| Actions | [เครื่องมือ/สิทธิ์ที่แตะได้] |
-| Verify | [ใครหรืออะไรตรวจ — ไม่ใช่ตัวที่ทำ] |
-| State | [ไฟล์ไหน เก็บอะไร เช่น .enloop/state.md] |
-| Stop | [เพดาน / เงื่อนไขล้มเหลว / ส่งต่อคนเมื่อไหร่] |
+| Trigger | Time and timezone, event or manual request. Handle missed and overlapping triggers. |
+| Goal | Observable acceptance tests and the exact work product. |
+| Actions | Allowed reads and writes. Keep external actions such as sending or publishing separate. |
+| Verify | Independent read-only check of the final artifact against the original requirements. |
+| State | Use an authorized project path such as `.enloop/state.json` with job ID, last successful input key, output path and open items. |
+| Stop | Time limit, up to two repairs, stop on repeated failure or missing input, and who takes over. |
 
+Use a stable key such as job plus date and input revision. Skip already completed work.
+Write to a temporary file and replace the final draft only after verification. Keep prior valid output on failure.
+Do not log personal data or secrets. Mark an incomplete job as open. Distinguish cap, unverified and pass.
+
+## Pick one runtime
+
+- For an observable finish line in Claude Code, use [/goal](https://code.claude.com/docs/en/goal).
+  Require a concise printed test result that the evaluator can see. A model verdict alone cannot verify a file.
+- For a cadence in an open session use `/loop`. Check the local command help for its exact syntax.
+- For unattended work use the platform scheduler with one bounded command per trigger, or the user's existing automation service.
+  Verify the working directory, timezone, authentication and minimal tool permissions for that account.
+  Keep the schedule disabled until a test run is approved if the request was design-only.
+- If a project-specific verifier must run before a Claude Code stop, use the optional hook below.
+  A verifier should account for prior work and detect unchanged failures.
+
+## Scheduler examples
+
+Choose a supported executable and a working directory. One-shot `claude -p` should receive a self-contained
+prompt. Use an absolute path when the scheduler has a different PATH. Prepare the project directory first.
+Test a single draft run manually before activating any recurring job.
+
+### Windows Task Scheduler
+
+Set the program to the full path of `claude.exe`, arguments to `-p "..."` with the actual one-run prompt,
+and Start in to the project root. Have the prompt save the draft and status to explicit authorized files.
+Choose local weekdays at the agreed time. Check the scheduler's own timezone against the requested timezone.
+Set the time limit on the task settings. A PowerShell settings object for a 20-minute ceiling is
+
+```powershell
+New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 20) -MultipleInstances IgnoreNew
 ```
-[พรอมป์ที่รันในลูป — self-contained]
+
+[Task Scheduler settings](https://learn.microsoft.com/en-us/powershell/module/scheduledtasks/new-scheduledtasksettingsset)
+limit the task. Windows `timeout.exe` only delays a command. Verify the runner exits and state is marked on cancellation.
+
+### Linux and macOS
+
+For Linux with GNU timeout and flock available, an example weekday 08:00 cron entry is
+
+```text
+0 8 * * 1-5 cd "$HOME/project" && /usr/bin/flock -n .enloop/job.lock /usr/bin/timeout -k 15s 20m claude -p "..." >> .enloop/run.log 2>&1
 ```
 
-ชุดติดตั้ง — [runtime]: [คำสั่งหรือไฟล์ที่กรอกค่าแล้ว]
-- จุดที่จะพังก่อน: […]
-- คนต้องอยู่ตรงไหน: […]
-````
+Create the output directory in setup. Replace the prompt and paths before use. Confirm that the cron timezone matches.
+For macOS, choose launchd and a bounded wrapper suited to that machine. Never assume GNU tools are installed.
+If no CLI exists, use an authorized automation service with the same scope, state, verification and handoff.
 
-Then ทางต่อ 12 ข้อ, as in every mode.
+## Optional Stop hook
 
-Open on every OUT-LOOP turn. Choose the runtime by the shape of the finish line, then fill the
-matching kit. Every kit keeps the protocol: a verifier that is not the maker, a stop rule with a cap,
-state on disk, and a named human checkpoint. The Claude Code facts below were checked against its
-documentation on 2026-09-23 — re-check them whenever a kit misbehaves.
+In a trusted project copy `scripts/stop_gate.py` to `.enloop/stop_gate.py` beside a read-only `.enloop/check.py`.
+The checker must inspect the final work. Exit 0 for success, 1 for a repairable failure, 2 for a missing prerequisite
+or the same unresolved fault twice. Print only a short safe diagnostic. Keep the verifier outside the maker's editable files.
 
-## Choosing a runtime
+Merge this entry into existing project settings only with authorization. This example assumes a POSIX shell and Python 3.
 
-| the loop needs | use |
-|---|---|
-| a finish line the transcript can prove (tests pass, every folder has X, a list is empty) | Claude Code `/goal` — Kit A |
-| a cadence while a session is open (watch a build, poll a queue) | Claude Code `/loop` — Kit B |
-| a cadence with nobody at the keyboard (every weekday 08:00) | a system scheduler running `claude -p` — Kit C |
-| a gate Claude may not stop before | a Stop hook with a cap — Kit D |
-| no Claude Code at all | an automation tool or script calling the API — same six components, self-hosted |
+```json
+{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"python3 \"$CLAUDE_PROJECT_DIR/.enloop/stop_gate.py\"","timeout":45}]}]}}
+```
 
-## Kit A — `/goal`
-
-What shapes the condition:
-- It needs Claude Code v2.1.139 or later.
-- After each turn a small fast model (Haiku by default) reads the condition and the conversation and
-  returns yes or no with a reason; "no" starts another turn with that reason as guidance.
-- The evaluator calls no tools. It judges only what Claude has already shown in the transcript, so
-  the condition must require the proof to be printed.
-
-Compile the loop's ต้อง criteria into one condition:
-
-    /goal [ต้อง 1] and [ต้อง 2] and [ต้อง 3]; print the command output or file lines that prove each
-
-Example:
-
-    /goal every folder in clients/ contains brief.md with a "deadline:" line, and a table of all folders with ✓/✗ and the deadline is printed
-
-## Kit B — `/loop`
-
-Re-runs on a timer inside an open session: use it for watching, not for unattended daily work. Check
-the exact argument syntax with `/help` in your version. The prompt inside the loop is the fenced
-prompt from the spec — self-contained, with its own stop line.
-
-## Kit C — scheduler + headless run
-
-    # cron (macOS/Linux): weekdays 08:00, hard 20-minute budget, output logged
-    0 8 * * 1-5 cd ~/project && timeout 20m claude -p "/goal ..." >> .enloop/run.log 2>&1
-
-On Windows, Task Scheduler runs the same command. `timeout` is the budget brake: the run ends even if
-the condition never holds. A headless run has no one to approve permission prompts, so configure the
-project's tool permissions first and run the command once by hand before scheduling it.
-
-## Kit D — Stop hook gate with a pass cap
-
-Copy `scripts/stop_gate.py` from this skill into the project's `.enloop/`, write `.enloop/check.py`
-(exit code 0 when the goal holds), then register the gate in `.claude/settings.json`:
-
-    {"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.enloop/stop_gate.py"}]}]}}
-
-Inside a plugin, the same entry goes in `hooks/hooks.json` with `${CLAUDE_PLUGIN_ROOT}` paths.
-
-When Claude tries to stop, the gate runs the check. On failure it blocks the stop and hands Claude the
-check's output as the reason — at most `MAX_FORCED` times (default 2, ENLOOP's pass cap) — then lets
-Claude stop so a human sees what is open. It reads `stop_hook_active`, so it cannot loop forever.
-Test it in the CLI before relying on it anywhere else.
-
-## State on disk
-
-`.enloop/state.md`, overwritten on each run:
-
-    # state — [loop name]
-    updated: YYYY-MM-DD HH:MM
-    done: …
-    open: …
-    next: …
-
-`.enloop/trace.log` — append one protocol trace line per run. Once a month, read it for criteria that
-keep failing: that is the input for improving the loop, and this skill.
-
-## Human checkpoints
-
-Name the decisions the loop must not make — cancel, reschedule, pay, publish, message a client — and
-what happens on `stop=cap` or `stop=no-progress`: a hand-off with the open items, never a silent retry.
+On Windows use the installed Python executable and absolute quoted hook path with correct JSON escaping.
+Keep the hook timeout longer than the verifier timeout, 30 seconds by default (`ENLOOP_CHECK_TIMEOUT`).
+The gate records `.enloop/gate-SESSION.json` and checks even after the last allowed fix.
+On failure after two forced repairs, or on an unavailable check, it allows the stop and reports a human handoff.
+A gate warning is not a successful job. Have the scheduler inspect the stored result.
+Review [Claude Code hook settings](https://code.claude.com/docs/en/hooks#stop) when changing the runtime.
