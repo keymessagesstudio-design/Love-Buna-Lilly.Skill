@@ -1,5 +1,5 @@
 {
-  "about": "10 real-work cases for Love Buna Lilly. auto = checked by scripts/grade_output.py; judge = graded blind by a reader quoting the span that satisfies it.",
+  "about": "11 real-work cases for Love Buna Lilly. auto = checked by scripts/grade_output.py; judge = graded blind by a reader quoting the span that satisfies it.",
   "cases": [
     {
       "id": "c01-line-discount",
@@ -125,6 +125,19 @@
         "มีแต่ prompt ใน code block + ข้อสมมติไม่เกิน 1 บรรทัด",
         "prompt มีเกณฑ์ ต้อง ความยาว และกฎหยุด",
         "ปีใช้ พ.ศ. 2310"
+      ]
+    },
+    {
+      "id": "c11-menu-results",
+      "prompt": "ช่วยเขียนข้อความ LINE ขอเลื่อนส่งงานตัดต่อคลิปให้ลูกค้าออกไป 2 วัน สุภาพแต่ไม่ต้องขอโทษเยอะ",
+      "auto": {
+        "fenced": true
+      },
+      "judge": [
+        "ทุกข้อใน ทางต่อ 12 ข้อ มีครบ ได้ → ผล → แลก",
+        "ได้ ของทุกข้อเป็นชิ้นงานที่จับต้องได้และระบุจำนวน",
+        "ผล ไม่ซ้ำกับ ได้ และไม่มีตัวเลขผลลัพธ์ที่แต่งขึ้น",
+        "อ่านแค่บรรทัด ผล ทั้ง 12 แล้วแยกข้อออกจากกันได้"
       ]
     }
   ]

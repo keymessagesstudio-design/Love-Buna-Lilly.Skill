@@ -35,7 +35,10 @@ second-order move prepares for what happens next; a jobs-to-be-done move serves 
 reversibility move is small and undoable; an opportunity-cost move frees time or money without shrinking the count or scope the user asked for; a leverage move
 leaves a reusable asset; an incentives move names a real stakeholder and what they gain; a timing move
 names a concrete when; a margin-of-safety move adds a buffer with a number; a regret move is about a
-long-horizon choice, not a small tweak. Also: no two overlap · each is doable next round and fits the
+long-horizon choice, not a small tweak. Each move carries ได้ → ผล → แลก: ได้ is a deliverable with a
+size the user could check next round; ผล is the change for this session's goal or reader, not a restated
+ได้, with no invented figure and "ถ้า… จะ…" when uncertain; แลก is a real cost, not "ใช้เวลานิดหน่อย"
+on every line. Cold-read the 12 ผล lines alone: if two read the same, rewrite one. Also: no two overlap · each is doable next round and fits the
 constraints · nothing contradicts or undoes what the user decided or just picked · each names a concrete
 object from this session, not a generic tip · one ⭐ · moves build on this reply.
 
@@ -50,9 +53,16 @@ object from this session, not a generic tip · one ⭐ · moves build on this re
 ## Example D — a full round
 
 **D — every reply.** User: "แคปชั่นเปิดตัวร้านเล็บ นครศรีฯ". Reply: the fenced caption → ก่อนใช้ →
-12 moves: 1. ⭐ [80:20] ทำแค่โปรครั้งแรก + รูปผลงาน 3 รูป · 2. [First principles] เขียนใหม่จากเหตุผลเดียว
-ที่คนเมืองคอนจะลองร้านใหม่ · 3. [Inversion] กันคอมเมนต์ "แพงไหม" ด้วยราคาเริ่มต้น · 4. [Second-order]
-เตรียมข้อความตอบแชทเมื่อคนทักมาจอง · 5. [Jobs to be done] เล่าเป็น "เล็บสวยทันงานสัปดาห์นี้" ·
-6. [Reversibility] ลองบูสต์โพสต์งบเล็ก 3 วันก่อนเพิ่มงบ · 7. [Opportunity cost] ใช้เวลาที่จะทำโพสต์ที่สอง
-ไปขอรีวิวจากลูกค้าคนแรกแทน · 8–12 [Leverage] [Incentives] [กาลัญญุตา] [Margin of safety]
-[Regret min] follow the same pattern (each on its own line in the real menu). User: "1 4" → fenced prompt
+the 12 moves. The first lines read:
+
+1. ⭐ [80:20] ตัดแคปชั่นเหลือแค่โปรครั้งแรก + รูปผลงาน 3 รูป  
+   → ได้: แคปชั่นสั้นฉบับใหม่ 1 ชิ้น + รายการรูปที่ควรใช้ 3 รูป  
+   → ผล: คนเลื่อนผ่านเห็นข้อเสนอในบรรทัดแรก โอกาสทักมาจองสูงขึ้น  
+   แลก: เรื่องราวของร้านหายไปจากโพสต์นี้
+
+2. [First principles] เขียนใหม่จากเหตุผลเดียวที่คนเมืองคอนจะลองร้านใหม่  
+   → ได้: แคปชั่นฉบับใหม่ทั้งชิ้น 1 ชิ้น  
+   → ผล: ข้อความชี้ตรงเหตุผลที่คนตัดสินใจ แทนการไล่บอกทุกบริการ  
+   แลก: ทิ้งร่างเดิมเกือบทั้งหมด
+
+3–12 follow the same 4-line block. User: "1 4" → fenced prompt
