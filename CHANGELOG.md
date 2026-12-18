@@ -9,6 +9,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **3-line brief before every answer** — เป้าหมาย / ผู้อ่าน / เกณฑ์ผ่าน, with `(เดา)` after guessed values. Omitted in a pick turn, in -EX and in small talk.
 - **Cause before fix** — each failure is classed as เข้าใจผิด, วิธีผิด, ข้อมูลผิด or รูปแบบผิด, and fixed at that level.
 - **ได้ / ผล / แลก** on every next move, each on its own line, with a matching check in `scripts/grade_output.py` and eval case c11.
+- Cover and icon in `assets/`.
 
 ### Changed
 - SKILL.md is rewritten in ASD-STE100 Simplified Technical English. It is longer (351 lines).

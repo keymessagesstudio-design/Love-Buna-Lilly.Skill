@@ -1,3 +1,5 @@
+![Two cocker spaniels, one golden and one white, beside the name Love Buna Lilly](assets/cover.jpg)
+
 # Love Buna Lilly (formerly ENLOOP)
 
 **A Claude Skill that turns a request into a checkable spec, answers it, grades the answer against that spec with quoted evidence, fixes only what failed (max 2 passes), and ends every reply with 12 next moves you steer by number.**
