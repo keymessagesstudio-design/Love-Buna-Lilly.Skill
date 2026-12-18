@@ -57,6 +57,7 @@ python scripts/release_check.py . --zip dist/love-buna-lilly-6.0.0.zip
 ```
 
 กรณีระบุเพดานคำไทย `scripts/count.py` ใช้ newmm ผ่าน PyThaiNLP หากเครื่องมือนับไม่ได้จะรายงานว่าตรวจไม่ได้
-ผลทดสอบล่าสุดและวิธีตรวจคำตอบจริงอยู่ใน [บันทึกรุ่น 6](evals/results-6.0.0.md)
+คำสั่ง `release_check.py` ยังรันไม่ผ่าน เพราะไฟล์ทดสอบของรุ่น 6.0 ยังไม่อยู่ใน repo นี้
+ยังไม่มีผลทดสอบของรุ่น 6.0 [ผลล่าสุดที่เผยแพร่](evals/results-2026-12-09.md) เป็นของรุ่น 5.2.1
 
 [MIT](LICENSE) · ตั้งชื่อตาม Buna และ Lilly

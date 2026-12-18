@@ -15,7 +15,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Validation and migration
 - Automated format checks load profile defaults and menu tags from the instructions. Missing inputs and unavailable checks no longer look successful.
-- Added regression tests, 22 behavioral cases, and an allowlisted install ZIP. See [the evaluation notes](evals/results-6.0.0.md).
+- Added an allowlisted install ZIP builder.
+- The 6.0 regression tests and behavioral cases are not in this repository yet, so `scripts/release_check.py` stops at the missing `evals/test_release.py`.
+- `evals/cases.json` still holds the 5.x cases. They have not been run on 6.0.0; published results cover 5.2.1.
 - Use -deep for the former full menu on ordinary tasks. Prompt-only output has no menu. Check sibling protocol copies before updating.
 
 ## [5.7.1] — 2026-12-18

@@ -49,7 +49,8 @@ python scripts/release_check.py . --outputs evals/outputs
 
 The first release command runs offline tests and packages runtime files only.
 The second also requires saved replies for every case. It makes no model calls.
-See [the 6.0 evaluation notes](evals/results-6.0.0.md) for the method and limits.
+Both commands currently stop because the 6.0 test files are not in this repository yet.
+No 6.0 evaluation results are published. The [latest published results](evals/results-2026-12-09.md) cover 5.2.1.
 Sibling skills can check for protocol drift with `python scripts/sync_protocol.py --source SKILL.md --target PATH --check`.
 Review changes before replacing a sibling's embedded block.
 
