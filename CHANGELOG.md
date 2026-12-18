@@ -1,7 +1,22 @@
 # Changelog
 
-All notable changes to ENLOOP are documented here.
+Release history of Love Buna Lilly, formerly ENLOOP.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [6.0.0] — 2026-12-18
+
+### Changed
+- Protocol v4 checks the spec against the original request before drafting. Reviewers also get the original request and live changes.
+- Quick, Standard and Deep replace universal output framing. Exact output, prompt only, audit, hold and recurring-system modes have separate defaults.
+- Compact menus retain three original IDs. Deep keeps all twelve in order. The star follows the task's main obstacle.
+- Picks carry forward active, completed, paused and superseded state within the job. New clients start fresh.
+- Human handoff follows verification even on the last allowed repair. The optional Stop hook records its result and has a verifier timeout.
+- Windows instructions now use Task Scheduler's execution limit.
+
+### Validation and migration
+- Automated format checks load profile defaults and menu tags from the instructions. Missing inputs and unavailable checks no longer look successful.
+- Added regression tests, 22 behavioral cases, and an allowlisted install ZIP. See [the evaluation notes](evals/results-6.0.0.md).
+- Use -deep for the former full menu on ordinary tasks. Prompt-only output has no menu. Check sibling protocol copies before updating.
 
 ## [5.7.1] — 2026-12-18
 

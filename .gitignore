@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.enloop/
+references/ecosystem-local.md
+evals/outputs/
+dist/
