@@ -37,6 +37,13 @@ def menu_checks(text):
                 break
         if sum(1 for _, star, _ in last if star) != 1:
             fails.append("menu needs exactly one ⭐")
+        starts = [m.start() for m in re.finditer(r"^\d{1,2}\. (?:⭐ )?\[", text, re.M)][-12:]
+        blocks = [text[a:b] for a, b in zip(starts, starts[1:] + [len(text)])]
+        if "ได้:" in text:  # Thai menu: each move is a block with ได้ / ผล / แลก on their own lines
+            for n, blk in enumerate(blocks, 1):
+                if not all(re.search(rf"^\s+(?:→ )?{k}:", blk, re.M) for k in ("ได้", "ผล", "แลก")):
+                    fails.append(f"menu move {n} lacks ได้/ผล/แลก on separate lines")
+                    break
     tail = text.strip().splitlines()[-1] if text.strip() else ""
     if "ตอบเป็นเลข" not in tail and "Reply with" not in tail and "number" not in tail.lower():
         fails.append("menu closing line missing")
@@ -51,11 +58,6 @@ def body(text):
 def grade(case, text):
     fails = menu_checks(text)
     a, b = case.get("auto", {}), body(text)
-    if a.get("menu_forbid"):
-        menu = text[len(b):]
-        hit = re.search(a["menu_forbid"], menu)
-        if hit:
-            fails.append(f"menu cuts the scope the user set: {hit.group(0)!r}")
     if META.search(b):
         fails.append("meta (criteria/✓/⟳) printed")
     fence = re.search(r"```(?!`)\n?(.*?)```", b, re.S)
@@ -74,6 +76,11 @@ def grade(case, text):
         fails.append("Thai labels in an English reply")
     if a.get("footer") and not re.search(r"ตรวจแล้ว|ยังไม่ได้", b):
         fails.append("footer missing on a cited answer")
+    if a.get("menu_forbid"):
+        menu = text[len(b):]
+        hit = re.search(a["menu_forbid"], menu)
+        if hit:
+            fails.append(f"menu cuts the scope the user set: {hit.group(0)!r}")
     if a.get("hold") and re.search(r"ใบเสนอราคา\s*\n.*(รายการ|ราคารวม)", b, re.S):
         fails.append("wrote the quotation despite the hold")
     if a.get("ex"):
